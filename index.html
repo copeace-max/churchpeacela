@@ -391,7 +391,7 @@ footer .mark{font-family:var(--serif);font-weight:900;font-size:22px;color:var(-
 
 <script src="content.js?v=6"></script>
 <script src="essays.js?v=4"></script>
-<script src="videos.js?v=5"></script>
+<script src="videos.js?v=6"></script>
 <script src="lectures.js?v=2"></script>
 <script src="photos.js?v=4"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -419,8 +419,9 @@ function cpcFor(v){
   if(typeof SERMONS!=="undefined"){const s=SERMONS.find(x=>x.id===v);if(s)return{pid:"sermon-"+v,t:s.title||""}}
   if(typeof LECTURES!=="undefined"){const s=LECTURES.find(x=>x.id===v);if(s)return{pid:"lecture-"+v,t:s.title||""}}
   return null}
+function vt(v){const s=typeof SERMONS!=="undefined"&&SERMONS.find(x=>x.id===v);return s?(s.start?"&start="+s.start:"")+(s.end?"&end="+s.end:""):""}
 function openVideo(v,vertical){const k=cpcFor(v);
-  $("#modal-body").innerHTML=`<div class="vwrap${vertical?" v":""}"><div class="box ${vertical?"v":""}"><iframe src="https://www.youtube.com/embed/${v}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>${k?`<div id="cpc-root"></div>`:""}</div>`;
+  $("#modal-body").innerHTML=`<div class="vwrap${vertical?" v":""}"><div class="box ${vertical?"v":""}"><iframe src="https://www.youtube.com/embed/${v}?autoplay=1&rel=0${vt(v)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>${k?`<div id="cpc-root"></div>`:""}</div>`;
   $("#modal").classList.add("on");
   if(k&&window.CPC)CPC.attach(k.pid,k.t);}
 function openLetter(i){const L=LETTERS[i];const paras=L.body.trim().split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("");
@@ -513,8 +514,8 @@ if(typeof HISTORY!=="undefined"&&HISTORY.length){
 }else{$("#hist-list").innerHTML=`<div class="fallback">연혁이 곧 올라옵니다.</div>`}
 
 /* sermons & shorts (from videos.js) */
-$("#hero-player").src="https://www.youtube.com/embed/"+SERMONS[0].id+"?rel=0";
-$("#hero-title").textContent=SERMONS[0].title;$("#hero-meta").textContent=fmt(SERMONS[0].date)+" · "+SITE.pastor;
+$("#hero-player").src="https://www.youtube.com/embed/"+SERMONS[0].id+"?rel=0"+vt(SERMONS[0].id);
+$("#hero-title").textContent=SERMONS[0].title;$("#hero-meta").textContent=fmt(SERMONS[0].date)+" · "+(SERMONS[0].by||SITE.pastor);
 $("#sermon-grid").innerHTML=SERMONS.slice(0,12).map(v=>`<div class="card" onclick="openVideo('${v.id}')"><div class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""></div><h4>${esc(v.title)}</h4><div class="date">${fmt(v.date)}${v.len?" · "+v.len:""}</div></div>`).join("");
 $("#shorts-row").innerHTML=SHORTS.slice(0,18).map(v=>`<div class="short" onclick="openVideo('${v.id}',true)"><div class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/oar2.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${v.id}/hqdefault.jpg'" alt=""></div><h4>${esc(v.title)}</h4></div>`).join("");
 $("#all-sermons").href="https://www.youtube.com/"+SITE.youtubeHandle+"/streams";
